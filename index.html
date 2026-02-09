@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS VPC Masterclass: The Complete Guide</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            --aws-orange: #FF9900;
+            --aws-squidink: #232F3E;
+            --accent-blue: #00A1E0;
+            --success-green: #1B5E20;
+            --bg-deep: #0B0E14;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 10%;
+            background: rgba(11, 14, 20, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dim);
+            font-weight: 600;
+            margin-left: 2rem;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--aws-orange);
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 6rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        h2 {
+            font-size: 2.8rem;
+            color: var(--aws-orange);
+            margin-bottom: 2rem;
+        }
+
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: var(--text-dim);
+            max-width: 800px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 153, 0, 0.1);
+            color: var(--aws-orange);
+            border: 1px solid var(--aws-orange);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* ------------------ SECTION: COMPARISON ------------------ */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            border-color: var(--aws-orange);
+            transform: translateY(-5px);
+        }
+
+        .card ul {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .card li {
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-dim);
+        }
+
+        .card li::before {
+            content: '✓';
+            color: var(--aws-orange);
+            font-weight: bold;
+        }
+
+        /* ------------------ SECTION: INTERACTIVE LAB ------------------ */
+        .lab-ui {
+            background: #141921;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            min-height: 650px;
+            overflow: hidden;
+            box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.6);
+        }
+
+        .controls-pane {
+            padding: 2rem;
+            background: #1c232d;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .step-btn {
+            width: 100%;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: left;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #fff;
+        }
+
+        .step-btn h4 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .step-btn p {
+            font-size: 0.8rem;
+            opacity: 0.6;
+            margin: 0;
+        }
+
+        .step-btn.active {
+            background: var(--aws-orange);
+            color: #000;
+            border-color: var(--aws-orange);
+        }
+
+        .step-btn.active p {
+            opacity: 0.9;
+            color: #000;
+        }
+
+        .viz-canvas {
+            background: #000;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .svg-hold {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .explainer-footer {
+            background: var(--aws-squidink);
+            padding: 2rem;
+            min-height: 150px;
+            border-top: 2px solid var(--aws-orange);
+        }
+
+        .explainer-footer h3 {
+            color: var(--aws-orange);
+            margin-bottom: 8px;
+            font-size: 1.3rem;
+        }
+
+        .explainer-footer p {
+            color: #fff;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* SVG Logic */
+        svg {
+            width: 90%;
+            height: 90%;
+        }
+
+        .ghost {
+            opacity: 0.05;
+            transition: opacity 0.5s;
+        }
+
+        .visible-layer {
+            opacity: 1;
+        }
+
+        /* ------------------ SECTION: TECHNICAL FLOW ------------------ */
+        .flow-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .flow-card {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            border-radius: 15px;
+            border-left: 4px solid var(--aws-orange);
+        }
+
+        .flow-card h3 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        #progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--aws-orange);
+            width: 0%;
+            z-index: 2000;
+        }
+
+        footer {
+            padding: 4rem 0;
+            text-align: center;
+            background: #05070a;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="progress"></div>
+
+    <nav>
+        <div style="font-weight: 800; font-size: 1.5rem; letter-spacing: -1px;">
+            AWS <span style="color: var(--aws-orange);">VPC</span> MASTERCLASS
+        </div>
+        <div class="nav-links">
+            <a href="#hero">Start</a>
+            <a href="#why">Benefits</a>
+            <a href="#lab">Interactive Lab</a>
+            <a href="#prevention">Prevention</a>
+            <a href="#logic">Deep Dive</a>
+        </div>
+    </nav>
+
+    <!-- 1. HERO -->
+    <section id="hero">
+        <div class="container">
+            <div class="badge">Masterclass Section 01</div>
+            <h1>Building Your <br><span style="color: var(--aws-orange)">Private Fortress</span></h1>
+            <div style="font-weight: 500; color: #fff; margin-bottom: 2rem; opacity: 0.8;">Made by <span
+                    style="color: var(--aws-orange)">Shivam Srivastav</span></div>
+            <p>Every AWS journey starts with a network. A VPC (Virtual Private Cloud) is your private slice of the
+                Amazon cloud—totally isolated, totally secure, and totally under your control.</p>
+            <div style="margin-top: 3rem;">
+                <a href="#whatis"
+                    style="padding: 1rem 2.5rem; background: var(--aws-orange); color: #000; text-decoration: none; border-radius: 50px; font-weight: 800; transition: 0.33s;">
+                    Start Learning &darr;
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW SECTION 0.1: WHAT IS VPC? -->
+    <section id="whatis">
+        <div class="container">
+            <div class="badge">The Definition</div>
+            <h2>So, What is a VPC?</h2>
+            <p>A **Virtual Private Cloud (VPC)** is a private, isolated section of the AWS Cloud. It allows you to
+                launch AWS resources (like servers or databases) in a virtual network that you define yourself.</p>
+            <p style="margin-top: 1rem;">Essentially, it is your <b>Personal Data Center</b> in the cloud. You have
+                complete control over your IP address range, subnets, and network gateways.</p>
+        </div>
+    </section>
+
+    <!-- NEW SECTION 0.2: DAILY LIFE EXAMPLE -->
+    <section id="analogy" style="background: rgba(255,153,0,0.02);">
+        <div class="container">
+            <div class="badge">Making it Understandable</div>
+            <h2>Daily Life Example: The Gated Community</h2>
+            <div class="comparison-grid">
+                <div class="card">
+                    <h3 style="color: var(--aws-orange);">The Public City (The Internet)</h3>
+                    <p style="font-size: 1.1rem; color: var(--text-dim);">The Internet is like a big, busy city. Anyone
+                        can walk on the streets, but you wouldn't leave your valuables sitting on a sidewalk where
+                        anyone can touch them.</p>
+                </div>
+                <div class="card">
+                    <h3 style="color: var(--accent-blue);">The Gated Community (VPC)</h3>
+                    <p style="font-size: 1.1rem; color: var(--text-dim);">A VPC is like a <b>Gated Community</b>.
+                        <br><br>• <b>The Gate:</b> The Internet Gateway.
+                        <br>• <b>The Roads:</b> Your Route Tables.
+                        <br>• <b>The House:</b> Your Subnet.
+                        <br>• <b>Your Front Door Lock:</b> Your Security Group.
+                    </p>
+                </div>
+            </div>
+            <p style="margin-top: 2rem; font-style: italic; color: #fff; text-align: center;">"You live in the city, but
+                you are safe inside your gates."</p>
+        </div>
+    </section>
+
+    <!-- NEW SECTION 0.3: WHY & HOW -->
+    <section id="whyhow">
+        <div class="container">
+            <div class="badge">Necessity & Usage</div>
+            <h2>Why We Need It & How We Use It</h2>
+
+            <div class="flow-grid" style="margin-top: 2rem;">
+                <div class="flow-card">
+                    <h3>The 'Why' (Security)</h3>
+                    <p style="font-size: 0.95rem; color: var(--text-dim);">Without a VPC, your database would be exposed
+                        to hackers in Russia, China, and everywhere else. You need it to <b>hide your gold</b> (data).
+                    </p>
+                </div>
+                <div class="flow-card">
+                    <h3>The 'Why' (Control)</h3>
+                    <p style="font-size: 0.95rem; color: var(--text-dim);">You get to decide who talks to whom. You can
+                        allow your web server to talk to the DB, but <b>block the DB</b> from talking to the world.</p>
+                </div>
+                <div class="flow-card">
+                    <h3>The 'How' (Logic)</h3>
+                    <p style="font-size: 0.95rem; color: var(--text-dim);">We use it by creating <b>CIDR blocks</b> (IP
+                        ranges), setting up <b>Subnets</b> for organization, and applying <b>Firewalls</b> for
+                        protection.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. WHY VPC? -->
+    <section id="why">
+        <div class="container">
+            <div class="badge">The Value Proposition</div>
+            <h2>Why not just use Public Instances?</h2>
+            <div class="comparison-grid">
+                <div class="card">
+                    <h3 style="color: #ef4444;">❌ Without VPC</h3>
+                    <ul>
+                        <li>Servers are exposed to globally known IP ranges.</li>
+                        <li>No firewall isolation between Web server and DB.</li>
+                        <li>Hackers can directly attempt to log in to your data.</li>
+                        <li>Compliance standards (PCI/HIPAA) will fail.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3 style="color: #22c55e;">✅ With VPC</h3>
+                    <ul>
+                        <li>Hide your Databases in "Private Subnets".</li>
+                        <li>Two layers of firewalls (NACLs & Security Groups).</li>
+                        <li>Control every single byte that leaves your network.</li>
+                        <li>Connect your office directly via VPN/Direct Connect.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. INTERACTIVE BUILDER (THE IMPROVED PART) -->
+    <section id="lab">
+        <div class="container">
+            <div class="badge">Hands-On Demo</div>
+            <h2>The Interactive Architect</h2>
+            <p style="margin-bottom: 3rem;">In this section, we will build a production-grade VPC layer-by-layer. Click
+                the steps to see the architecture grow.</p>
+
+            <div class="lab-ui">
+                <div class="controls-pane">
+                    <button class="step-btn active" onclick="updateLab(1)">
+                        <h4>1. The Land (VPC)</h4>
+                        <p>Defining your private IP boundary.</p>
+                    </button>
+                    <button class="step-btn" onclick="updateLab(2)">
+                        <h4>2. The Rooms (Subnets)</h4>
+                        <p>Dividing space into Public vs Private.</p>
+                    </button>
+                    <button class="step-btn" onclick="updateLab(3)">
+                        <h4>3. The Front Door (IGW)</h4>
+                        <p>Connecting your network to the web.</p>
+                    </button>
+                    <button class="step-btn" onclick="updateLab(4)">
+                        <h4>4. The One-Way Mirror (NAT)</h4>
+                        <p>Allowing private updates safely.</p>
+                    </button>
+                    <button class="step-btn" onclick="updateLab(5)">
+                        <h4>5. The Traffic Police (RT)</h4>
+                        <p>Setting the final routing rules.</p>
+                    </button>
+                </div>
+                <div class="viz-canvas">
+                    <div class="svg-hold">
+                        <svg viewBox="0 0 800 500">
+                            <!-- Layer 1: VPC Box -->
+                            <g id="l1" class="visible-layer">
+                                <rect x="50" y="50" width="700" height="400" rx="20" fill="none" stroke="#FF9900"
+                                    stroke-width="4" stroke-dasharray="10 5" />
+                                <text x="70" y="40" fill="#FF9900" font-weight="800">VPC BOUNDARY (10.0.0.0/16)</text>
+                            </g>
+
+                            <!-- Layer 2: Subnets -->
+                            <g id="l2" class="ghost">
+                                <rect x="100" y="100" width="280" height="300" rx="15" fill="rgba(0,161,224,0.05)"
+                                    stroke="#00A1E0" stroke-width="2" />
+                                <text x="110" y="90" fill="#00A1E0" font-weight="bold">PUBLIC SUBNET (DMZ)</text>
+
+                                <rect x="420" y="100" width="280" height="300" rx="15" fill="rgba(27,94,32,0.05)"
+                                    stroke="#1B5E20" stroke-width="2" />
+                                <text x="430" y="90" fill="#1B5E20" font-weight="bold">PRIVATE SUBNET (DATABASE)</text>
+                            </g>
+
+                            <!-- Layer 3: IGW -->
+                            <g id="l3" class="ghost">
+                                <circle cx="20" cy="250" r="25" fill="#FF9900" />
+                                <text x="10" y="260" fill="#000" font-size="30">🌐</text>
+                                <text x="8" y="215" fill="#FF9900" font-size="12" font-weight="bold">INTERNET
+                                    GATEWAY</text>
+                                <path d="M 45 250 L 50 250" stroke="#FF9900" stroke-width="2" />
+                            </g>
+
+                            <!-- Layer 4: NAT -->
+                            <g id="l4" class="ghost">
+                                <rect x="150" y="320" width="70" height="45" rx="5" fill="#232F3E" stroke="#fff" />
+                                <text x="185" y="347" fill="#fff" font-size="12" text-anchor="middle">NAT GW</text>
+                            </g>
+
+                            <!-- Layer 5: Done -->
+                            <g id="l5" class="ghost">
+                                <rect x="180" y="150" width="40" height="40" rx="5" fill="#00A1E0" />
+                                <text x="200" y="205" fill="#00A1E0" font-size="10" text-anchor="middle">Web Srv</text>
+
+                                <rect x="540" y="150" width="40" height="40" rx="8" fill="#1B5E20" />
+                                <text x="560" y="205" fill="#1B5E20" font-size="10" text-anchor="middle">DB
+                                    Instance</text>
+
+                                <path d="M 50 250 L 180 170" stroke="#fff" stroke-dasharray="5 2" />
+                                <path d="M 220 170 L 540 170" stroke="#fff" stroke-dasharray="5 2" />
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="explainer-footer">
+                        <h3 id="exp-title">1. The Foundation (VPC)</h3>
+                        <p id="exp-text">Think of a VPC as buying a private plot of land in the cloud city. It creates a
+                            defined boundary (CIDR) where no one can enter without your permission. It's the "container"
+                            for all your servers.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. ATTACK PREVENTION & SECURITY LAYERS -->
+    <section id="prevention">
+        <div class="container">
+            <div class="badge">Advanced Security Architecture</div>
+            <h2>How VPC Prevents Attacks</h2>
+            <p>A VPC isn't just a network; it's an active defense system. Here is how each component proactively stops
+                threats.</p>
+
+            <div class="comparison-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 3rem;">
+                <div class="card" style="padding: 1.5rem;">
+                    <h4 style="color: var(--aws-orange); margin-bottom: 1rem;">🛡️ DDoS Protection</h4>
+                    <p style="font-size: 0.9rem; color: var(--text-dim);">The <b>Internet Gateway (IGW)</b> works with
+                        <b>AWS Shield</b> to automatically drop common Layer 3 and 4 attacks before they ever touch your
+                        servers.
+                    </p>
+                </div>
+                <div class="card" style="padding: 1.5rem;">
+                    <h4 style="color: #ef4444; margin-bottom: 1rem;">🛑 IP Spoofing</h4>
+                    <p style="font-size: 0.9rem; color: var(--text-dim);">The <b>AWS Hyperplane</b> (internal logic)
+                        ensures that only valid IP traffic from known sources is routed. It prevents attackers from
+                        'pretending' to be part of your network.</p>
+                </div>
+                <div class="card" style="padding: 1.5rem;">
+                    <h4 style="color: #22c55e; margin-bottom: 1rem;">📤 Data Exfiltration</h4>
+                    <p style="font-size: 0.9rem; color: var(--text-dim);">By using <b>VPC Endpoints</b>, your data stays
+                        within the AWS network. Data never travels over the public internet, even when talking to S3 or
+                        DynamoDB.</p>
+                </div>
+            </div>
+
+            <div class="card"
+                style="margin-top: 2rem; background: rgba(255,153,0,0.05); border-color: var(--aws-orange);">
+                <h3>Evaluation Order (The Traffic Pipeline)</h3>
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; text-align: center;">
+                    <div style="flex: 1;">
+                        <div style="font-weight: 800; color: var(--aws-orange);">1. ROUTING</div>
+                        <div style="font-size: 0.8rem; color: var(--text-dim);">Is the destination reachable?</div>
+                    </div>
+                    <div style="font-size: 1.5rem; color: var(--aws-orange);">→</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 800; color: var(--accent-blue);">2. NACL</div>
+                        <div style="font-size: 0.8rem; color: var(--text-dim);">Stateless (Subnet Door)</div>
+                    </div>
+                    <div style="font-size: 1.5rem; color: var(--accent-blue);">→</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 800; color: var(--success-green);">3. SECURITY GROUP</div>
+                        <div style="font-size: 0.8rem; color: var(--text-dim);">Stateful (Instance Shield)</div>
+                    </div>
+                    <div style="font-size: 1.5rem; color: var(--success-green);">→</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 800;">4. APPLICATION</div>
+                        <div style="font-size: 0.8rem; color: var(--text-dim);">Your Code Runs</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. TECHNICAL DEEP DIVE -->
+    <section id="logic">
+        <div class="container">
+            <div class="badge">The Technical Flow</div>
+            <h2>The Science of Security</h2>
+            <p>Every single request is checked by three distinct logic engines before reaching your code.</p>
+
+            <div class="flow-grid">
+                <div class="flow-card">
+                    <h3>01. Routing Logic</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-dim);">The Route Table acts as a GPS. If a packet is
+                        going to Google.com, the RT sends it to the IGW. If it's going internal, it stays inside.</p>
+                </div>
+                <div class="flow-card">
+                    <h3>02. Stateless NACL</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-dim);">Network Access Control Lists check packets as
+                        they cross the Subnet border. They don't remember connections; they check every rule every time.
+                    </p>
+                </div>
+                <div class="flow-card">
+                    <h3>03. Stateful SecGroup</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-dim);">Security Groups wrap around the Server itself.
+                        If you allow entry on Port 80, the SG automatically remembers to allow the exit (Stateful).</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="container" style="margin-top: 4rem;">
+            <div class="badge">The Observability Layer</div>
+            <h2>VPC Flow Logs & Mirroring</h2>
+            <div class="comparison-grid">
+                <div class="card">
+                    <h3>Flow Logs (The Flight Recorder)</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-dim);">Every single 'Allow' or 'Reject' is logged.
+                        You can analyze traffic patterns to find where hackers are hitting your NACLs or which instance
+                        is talking to a suspicious IP.</p>
+                </div>
+                <div class="card">
+                    <h3>Traffic Mirroring (Deep Inspection)</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-dim);">VPC can copy raw packet data to a security
+                        appliance. Without slowing down your app, you can perform deep packet inspection for viruses or
+                        sensitive data leaks.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>AWS VPC Masterclass | Final Edition</p>
+            <p style="margin-top: 5px; color: var(--aws-orange); font-weight: 600;">Made by Shivam Srivastav</p>
+        </div>
+    </footer>
+
+    <script>
+        window.onscroll = function () {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            document.getElementById("progress").style.width = scrolled + "%";
+        };
+
+        const labContent = {
+            1: {
+                title: "1. The Foundation (VPC)",
+                text: "Think of a VPC as buying a private plot of land in the cloud city. It creates a defined boundary (CIDR) where no one can enter without your permission. It's the foundation for all your infrastructure."
+            },
+            2: {
+                title: "2. The Rooms (Subnets)",
+                text: "We divide the land into a <b>Porch</b> (Public) where guests are allowed, and a <b>Safe Room</b> (Private) where your Database lives. This separation ensures that even if someone gets to the porch, they can't see the safe room."
+            },
+            3: {
+                title: "3. The Front Door (Internet Gateway)",
+                text: "The IGW is your front door to the world. Without it, your house is silent and disconnected. It translates your private addresses to public ones and vice versa so the web can talk to your Web Server."
+            },
+            4: {
+                title: "4. The One-Way Mirror (NAT Gateway)",
+                text: "Our Database in the Safe Room needs updates, but we don't want to open a door. The NAT Gateway allows the DB to 'sneak out' to grab files, but blocks anyone from the internet from seeing that path to enter."
+            },
+            5: {
+                title: "5. The Traffic Police (Route Tables)",
+                text: "Finally, Route Tables provide the internal signals. They tell the data: 'If you're looking for the Internet, take the IGW exit. If you're looking for the Database, take the internal hallway'."
+            }
+        };
+
+        function updateLab(step) {
+            const btns = document.querySelectorAll('.step-btn');
+            btns.forEach((b, i) => {
+                if (i + 1 === step) b.classList.add('active');
+                else b.classList.remove('active');
+            });
+
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById('l' + i);
+                if (i <= step) {
+                    el.classList.add('visible-layer');
+                    el.classList.remove('ghost');
+                } else {
+                    el.classList.remove('visible-layer');
+                    el.classList.add('ghost');
+                }
+            }
+
+            document.getElementById('exp-title').innerText = labContent[step].title;
+            document.getElementById('exp-text').innerHTML = labContent[step].text;
+        }
+    </script>
+</body>
+
+</html>
